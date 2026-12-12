@@ -14,14 +14,20 @@ jobs:
         id: find
         run: |
           mkdir -p "$RUNNER_TEMP/proj"
-          ZIP=$(find . -maxdepth 2 -iname '*.zip' -not -path './.git/*' | head -1)
-          if [ -n "$ZIP" ]; then
-            echo "Распаковываю $ZIP"
-            unzip -q "$ZIP" -d "$RUNNER_TEMP/proj"
+          SETTINGS=$(find . -path './.git' -prune -o -name 'settings.gradle*' -print | head -1)
+          if [ -n "$SETTINGS" ]; then
+            DIR=$(dirname "$SETTINGS")
           else
-            cp -r . "$RUNNER_TEMP/proj/"
+            ZIP=$(find . -maxdepth 2 -iname '*.zip' -not -path './.git/*' | head -1)
+            if [ -n "$ZIP" ]; then
+              echo "Распаковываю $ZIP"
+              unzip -q "$ZIP" -d "$RUNNER_TEMP/proj"
+              SETTINGS=$(find "$RUNNER_TEMP/proj" -name 'settings.gradle*' | head -1)
+              if [ -n "$SETTINGS" ]; then
+                DIR=$(dirname "$SETTINGS")
+              fi
+            fi
           fi
-          SETTINGS=$(find "$RUNNER_TEMP/proj" -name 'settings.gradle*' | head -1)
           if [ -z "$SETTINGS" ]; then
             echo "::error::Android-проект (settings.gradle) не найден"
             exit 1
