@@ -1,0 +1,57 @@
+name: Build APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Распаковать zip с проектом
+        id: find
+        run: |
+          mkdir -p "$RUNNER_TEMP/proj"
+          ZIP=$(find . -maxdepth 2 -iname '*.zip' -not -path './.git/*' | head -1)
+          if [ -n "$ZIP" ]; then
+            echo "Распаковываю $ZIP"
+            unzip -q "$ZIP" -d "$RUNNER_TEMP/proj"
+          else
+            cp -r . "$RUNNER_TEMP/proj/"
+          fi
+          SETTINGS=$(find "$RUNNER_TEMP/proj" -name 'settings.gradle*' | head -1)
+          if [ -z "$SETTINGS" ]; then
+            echo "::error::Android-проект (settings.gradle) не найден"
+            exit 1
+          fi
+          DIR=$(dirname "$SETTINGS")
+          echo "Android-проект: $DIR"
+          echo "dir=$DIR" >> "$GITHUB_OUTPUT"
+
+      - name: Установить Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Установить Gradle 8.5 и принять лицензии Android SDK
+        run: |
+          set -x
+          curl -fsSL https://services.gradle.org/distributions/gradle-8.5-bin.zip -o "$RUNNER_TEMP/gradle.zip"
+          unzip -q "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/gradle-8.5/bin" >> "$GITHUB_PATH"
+          echo "ANDROID_HOME=${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          yes | "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - name: Сборка APK
+        run: |
+          java -version
+          gradle --version
+          gradle -p "${{ steps.find.outputs.dir }}" assembleDebug --stacktrace --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Windows12-apk
+          path: ${{ steps.find.outputs.dir }}/app/build/outputs/apk/debug/*.apk

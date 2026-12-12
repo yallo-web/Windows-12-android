@@ -1,0 +1,7 @@
+{
+  "name": "windows12-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Windows 12 — десктопная веб-версия (источник для APK)",
+  "scripts": { "start": "node server.js" }
+}

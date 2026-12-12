@@ -1,0 +1,19 @@
+WINDOWS 12 — UPDATE NOTES
+========================
+
+- Added local License Center application.
+- Added Home, Pro, Education and Ultimate edition selection.
+- Added separate Office Pack and Paint Studio keys.
+- Added three full-access demo keys.
+- Without activation, base OS and other apps remain usable; Word, Excel,
+  PowerPoint, OneNote and Paint require their matching feature license.
+- Removed the browser's hard-coded domain blacklist. Some websites can still
+  refuse iframe embedding; use the browser's external-open action for those.
+- Added dedicated colorful icons for Word, Excel, PowerPoint, OneNote and
+  License Center.
+- JavaScript syntax checked with Node.js. This is not a full Android runtime
+  or device QA test.
+
+Important: keys are demo keys for this custom project only. This is local
+client-side gating, not cryptographic/server-side license enforcement and
+not Microsoft product activation.

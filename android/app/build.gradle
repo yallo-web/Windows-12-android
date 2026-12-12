@@ -1,0 +1,70 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Источник веб-части — папка ../web (десктопная версия). При каждой сборке она копируется в assets/web.
+def webSrc = file("${rootDir}/../web")
+def webOut = layout.buildDirectory.dir("generated/web-assets")
+
+// Если ../web нет (веб-файлы лежат прямо в app/src/main/assets/web) — копирование пропускается.
+def hasWeb = webSrc.exists()
+def syncWeb = tasks.register('syncWeb', Sync) {
+    onlyIf { hasWeb }
+    from(webSrc) {
+        exclude 'node_modules', 'package.json', 'package-lock.json', 'server.js', 'README-web.md'
+    }
+    into(webOut.map { it.dir("web") })
+}
+
+android {
+    namespace 'com.example.windows12'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.example.windows12"
+        minSdk 24
+        targetSdk 34
+        versionCode (System.getenv('VERSION_CODE') ?: '1').toInteger()
+        versionName "1.0"
+    }
+
+    sourceSets {
+        if (hasWeb) main.assets.srcDir(webOut)
+    }
+
+    signingConfigs {
+        release {
+            if (System.getenv('KEYSTORE_FILE')) {
+                storeFile file(System.getenv('KEYSTORE_FILE'))
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KEY_ALIAS')
+                keyPassword System.getenv('KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (System.getenv('KEYSTORE_FILE')) signingConfig signingConfigs.release
+        }
+    }
+
+    // Не сжимаем wasm/DOOM-файлы
+    androidResources {
+        noCompress 'wasm', 'DAT', 'EXE', '1', '2'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+tasks.configureEach { t ->
+    if (t.name != 'syncWeb' && (t.name.endsWith('Assets') || t.name.startsWith('lint'))) t.dependsOn(syncWeb)
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.11.0'
+}

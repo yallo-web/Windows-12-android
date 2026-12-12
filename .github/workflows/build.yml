@@ -1,0 +1,61 @@
+name: Сборка APK-файла для Windows 12
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      VERSION_CODE: ${{ github.run_number }}
+      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Найти Android-проект
+        id: find
+        run: |
+          echo "== структура репозитория =="
+          find . -maxdepth 3 -not -path './.git*' -not -path '*/node_modules*' | sort | head -80
+          SETTINGS=$(find . -name 'settings.gradle*' -not -path '*/node_modules/*' | head -1)
+          if [ -z "$SETTINGS" ]; then
+            echo "::error::settings.gradle не найден. В репозитории должна быть папка android/ (или Android-проект)."
+            exit 1
+          fi
+          DIR=$(dirname "$SETTINGS")
+          echo "Android-проект: $DIR"
+          echo "dir=$DIR" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.5
+
+      - name: Сборка debug APK
+        run: gradle -p "${{ steps.find.outputs.dir }}" assembleDebug --stacktrace --no-daemon
+
+      - name: Сборка подписанного release APK (если заданы секреты)
+        if: ${{ env.KEYSTORE_BASE64 != '' }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          export KEYSTORE_FILE="$RUNNER_TEMP/release.jks"
+          gradle -p "${{ steps.find.outputs.dir }}" assembleRelease --stacktrace --no-daemon
+
+      - name: Загрузка APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Windows12-apk
+          path: |
+            ${{ steps.find.outputs.dir }}/app/build/outputs/apk/**/*.apk

@@ -1,0 +1,39 @@
+WINDOWS 12 — LICENSE KEY LIST
+================================
+
+ВАЖНО
+Это демонстрационные ключи для локальной сборки Windows 12 из данного ZIP.
+Они НЕ являются ключами Microsoft и не активируют Windows, Office или Paint от Microsoft.
+Локальная проверка не защищена сервером и предназначена только для тестирования.
+
+РЕДАКЦИИ WINDOWS 12
+-------------------
+W12-HOME-26-7K4P-9M2X       Windows 12 Home
+W12-PRO-26-4D8N-2Q6R        Windows 12 Pro
+W12-EDU-26-8F3A-5L1C        Windows 12 Education
+W12-ULT-26-5R9C-3V7B        Windows 12 Ultimate
+
+ДОПОЛНИТЕЛЬНЫЕ ПРИЛОЖЕНИЯ
+-------------------------
+W12-OFFICE-26-3M8Q-6T2A     Word + Excel + PowerPoint + OneNote
+W12-PAINT-26-9N4K-2X7D      Paint Studio
+
+ПОЛНЫЕ ЛИЦЕНЗИИ
+---------------
+W12-CREATOR-26-6P2L-8H5W             Все приложения Windows 12
+W12-ULTIMATE-ALL-26-2B7F-9K4M        Все приложения + редакция Ultimate
+W12-LIFETIME-26-8C3D-5J1Q            Полный доступ (демо)
+
+ПРАВИЛА БЕЗ ЛИЦЕНЗИИ
+--------------------
+- Можно установить/выбрать любую редакцию Windows 12: Home, Pro, Education, Ultimate.
+- Базовая система, браузер и остальные приложения доступны.
+- Word, Excel, PowerPoint, OneNote и Paint заблокированы до активации соответствующей лицензии.
+- Office Pack открывает Word, Excel, PowerPoint и OneNote.
+- Paint Studio открывает Paint.
+- Любая полная лицензия открывает все пять приложений.
+- Ключи вводятся в приложении «Лицензии Windows 12».
+
+СБРОС ДЕМО-АКТИВАЦИИ
+--------------------
+Очистите данные сайта/приложения или удалите ключ w12.licenses.v1 из localStorage.
